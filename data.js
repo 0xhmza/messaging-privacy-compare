@@ -12,20 +12,37 @@ const UPDATED = "2026-11-30";
  * Features without a weight are privacy information and are not scored.
  * Column order on the page follows this list.
  */
+/* Axes of the radar graph on each profile page. */
+const AXES = {
+  encryption: "Encryption",
+  cryptography: "Cryptography",
+  metadata: "Metadata",
+  account: "Account & data",
+  transparency: "Transparency",
+  resilience: "Resilience"
+};
+
+/* Weights of the researched metrics listed in research.js. */
+const EXTRA_WEIGHTS = { applock: 3, capture: 2, login: 5, sessions: 4, callip: 4, disclose: 3, spec: 3, inbound: 3 };
+
+/*
+ * weight: importance in the score.
+ * Column order on the page follows this list; location timing stays last.
+ */
 const FEATURES = [
-  { id: "location", weight: 6,  name: "Location timing",  help: "Resistance to estimating where you are by timing delivery receipts from senders in different places. Yes: published research lists no delivery receipt to time. Partial: limited to contacts, or protection inferred from the design and untested. Unclear: untested. No: the attack has been demonstrated." },
-  { id: "e2ee",     weight: 22, name: "E2EE 1:1",         help: "One-to-one messages are end-to-end encrypted without changing any setting." },
-  { id: "groups",   weight: 12, name: "E2EE groups",      help: "Private group messages are end-to-end encrypted." },
-  { id: "calls",    weight: 10, name: "E2EE calls",       help: "Voice and video calls are end-to-end encrypted." },
-  { id: "fs",       weight: 12, name: "Forward secrecy",  help: "A key stolen today cannot decrypt messages captured earlier." },
-  { id: "pq",       weight: 8,  name: "Post-quantum",     help: "Message key exchange is protected against future quantum computers." },
-  { id: "verify",   weight: 8,  name: "Verification",     help: "You can check that nobody has swapped your contact's encryption key." },
-  { id: "backup",   weight: 8,  name: "Private backups",  help: "Cloud or server copies of your history cannot be read by the provider." },
-  { id: "audit",    weight: 7,  name: "Audited",          help: "Published third-party audits or academic analysis of the current design." },
-  { id: "open",     weight: 5,  name: "Open source",      help: "Source code is public. 'Partial' usually means the apps are open but the server is not." },
-  { id: "vanish",   weight: 2,  name: "Disappearing",     help: "Messages can be set to delete themselves for everyone in the chat." },
-  { id: "phone",    name: "No phone number",              help: "You can sign up without giving a phone number. Not scored." },
-  { id: "meta",     name: "Low metadata",                 help: "The service is designed to learn little about who talks to whom. Editorial judgement, not scored." }
+  { id: "e2ee",     weight: 22, axis: "encryption",   name: "E2EE 1:1",        help: "One-to-one messages are end-to-end encrypted without changing any setting." },
+  { id: "groups",   weight: 12, axis: "encryption",   name: "E2EE groups",     help: "Private group messages are end-to-end encrypted." },
+  { id: "calls",    weight: 10, axis: "encryption",   name: "E2EE calls",      help: "Voice and video calls are end-to-end encrypted." },
+  { id: "fs",       weight: 12, axis: "cryptography", name: "Forward secrecy", help: "A key stolen today cannot decrypt messages captured earlier." },
+  { id: "pq",       weight: 8,  axis: "cryptography", name: "Post-quantum",    help: "Message key exchange is protected against future quantum computers." },
+  { id: "verify",   weight: 8,  axis: "cryptography", name: "Verification",    help: "You can check that nobody has swapped your contact's encryption key." },
+  { id: "backup",   weight: 8,  axis: "account",      name: "Private backups", help: "Cloud or server copies of your history cannot be read by the provider." },
+  { id: "audit",    weight: 7,  axis: "transparency", name: "Audited",         help: "Published third-party audits or academic analysis of the current design." },
+  { id: "open",     weight: 5,  axis: "transparency", name: "Open source",     help: "Source code is public. 'Partial' usually means the apps are open but the server is not." },
+  { id: "vanish",   weight: 2,  axis: "account",      name: "Disappearing",    help: "Messages can be set to delete themselves for everyone in the chat." },
+  { id: "phone",    weight: 6,  axis: "account",      name: "No phone number", help: "You can sign up without giving a phone number." },
+  { id: "meta",     weight: 10, axis: "metadata",     name: "Low metadata",    help: "The service is designed to learn little about who talks to whom. This is an editorial judgement." },
+  { id: "location", weight: 6,  axis: "metadata",     name: "Location timing", help: "Resistance to estimating where you are by timing delivery receipts from senders in different places. Yes: published research lists no delivery receipt to time. Partial: limited to contacts, or protection inferred from the design and untested. Unclear: untested. No: the attack has been demonstrated." }
 ];
 
 const y = (label, note) => ["y", label || "Yes", note];
@@ -36,7 +53,7 @@ const x = (label, note) => ["x", label || "N/A", note];
 
 const APPS = [
   {
-    id: "signal", name: "Signal", owner: "Signal Foundation (non-profit)", base: "United States", funding: "Donations, optional paid backups", type: "private",
+    id: "signal", name: "Signal", funding: "Donations, optional paid backups", type: "private",
     summary: "Strong defaults across the board. Needs a phone number, though usernames can hide it from contacts.",
     cells: {
       e2ee: y(), groups: y(), calls: y(),
@@ -54,7 +71,7 @@ const APPS = [
     ]
   },
   {
-    id: "threema", name: "Threema", owner: "Threema (owned by Comitis Capital)", base: "Switzerland", funding: "Paid app and business licences", type: "private",
+    id: "threema", name: "Threema", funding: "Paid app and business licences", type: "private",
     summary: "Anonymous ID instead of a phone number. Paid. Post-quantum protection announced but not confirmed as shipped.",
     cells: {
       e2ee: y(), groups: y(), calls: y(),
@@ -73,22 +90,23 @@ const APPS = [
     ]
   },
   {
-    id: "simplex", name: "SimpleX Chat", owner: "SimpleX Chat", base: "United Kingdom", funding: "Donations and investment", type: "private",
+    id: "simplex", name: "SimpleX Chat", funding: "Donations and investment", type: "private",
     summary: "No user identifiers at all. Excellent metadata design; smaller network and a less familiar setup.",
     cells: {
       e2ee: y(), groups: y(), calls: y(),
       fs: y(), pq: p("Direct chats", "Quantum-resistant ratchet in one-to-one chats; group coverage is more limited."),
       verify: y(), backup: x("Local export", "No provider cloud backup; you export an encrypted database yourself."),
       phone: y("No identifier"), meta: y("Minimal"), vanish: y(),
-      open: y("Apps + server"), audit: y("Yes", "Trail of Bits reviews; the newest ones found predate 2026.")
+      open: y("Apps + server"), audit: y("Yes", "Trail of Bits reviews, including a further audit whose findings were published in November 2026.")
     },
     sources: [
+      ["SimpleX: 2026 Trail of Bits audit findings", "https://simplex.chat/blog/20261123-trail-of-bits-security-audit-2026-findings.html"],
       ["Help Net Security: SimpleX showcase", "https://www.helpnetsecurity.com/2026/04/29/product-showcase-simplex-chat-secure-messaging/"],
       ["Wikipedia: SimpleX Chat", "https://en.wikipedia.org/wiki/SimpleX_Chat"]
     ]
   },
   {
-    id: "session", name: "Session", owner: "Session Technology Foundation", base: "Switzerland", funding: "Donations and a paid Pro tier", type: "private",
+    id: "session", name: "Session", funding: "Donations and a paid Pro tier", type: "private",
     summary: "No phone number and onion routing, but forward secrecy is still not in released apps and funding is fragile.",
     cells: {
       e2ee: y(), groups: y(), calls: p("Beta"),
@@ -105,7 +123,7 @@ const APPS = [
     ]
   },
   {
-    id: "element", name: "Element (Matrix)", owner: "Element; open Matrix network", base: "United Kingdom", funding: "Business services", type: "private",
+    id: "element", name: "Element (Matrix)", funding: "Business services", type: "private",
     summary: "Federated and self-hostable. Content is encrypted in private chats, but homeservers see considerable metadata.",
     cells: {
       e2ee: y(), groups: p("Private rooms", "Public rooms are generally not encrypted."), calls: y(),
@@ -122,7 +140,7 @@ const APPS = [
     ]
   },
   {
-    id: "wire", name: "Wire", owner: "Wire Group", base: "Switzerland / Germany", funding: "Business subscriptions", type: "private",
+    id: "wire", name: "Wire", funding: "Business subscriptions", type: "private",
     summary: "Business-focused, uses the MLS standard for all chats. Account details are visible to the provider.",
     cells: {
       e2ee: y(), groups: y(), calls: y(), fs: y(),
@@ -136,7 +154,7 @@ const APPS = [
     ]
   },
   {
-    id: "briar", name: "Briar", owner: "Briar Project", base: "Open-source project", funding: "Grants and donations", type: "private",
+    id: "briar", name: "Briar", funding: "Grants and donations", type: "private",
     summary: "Peer-to-peer over Tor, Wi-Fi or Bluetooth, with no central server. Mostly Android and less convenient.",
     cells: {
       e2ee: y(), groups: y(), calls: x("No calls"), fs: y(), pq: n(),
@@ -147,7 +165,7 @@ const APPS = [
     sources: [["PrivacyTools: Briar review", "https://privacytools.io/app/briar"]]
   },
   {
-    id: "deltachat", name: "Delta Chat", owner: "Delta Chat project", base: "Germany", funding: "Grants and donations", type: "private",
+    id: "deltachat", name: "Delta Chat", funding: "Grants and donations", type: "private",
     summary: "Encrypted chat over email-style relays, now without unencrypted email. Forward secrecy is still in progress.",
     cells: {
       e2ee: y("Yes", "Unencrypted email support was dropped in late 2026."), groups: y(), calls: y("Yes", "Native calls added in 2026."),
@@ -163,7 +181,7 @@ const APPS = [
     ]
   },
   {
-    id: "whatsapp", name: "WhatsApp", owner: "Meta", base: "United States", funding: "Business messaging and ads", type: "mainstream",
+    id: "whatsapp", name: "WhatsApp", funding: "Business messaging and ads", type: "mainstream",
     summary: "Message content is encrypted by default, but Meta collects substantial metadata.",
     cells: {
       e2ee: y(), groups: y(), calls: y(), fs: y(),
@@ -179,7 +197,7 @@ const APPS = [
     ]
   },
   {
-    id: "imessage", name: "Apple iMessage", owner: "Apple", base: "United States", funding: "Hardware and services", type: "mainstream",
+    id: "imessage", name: "Apple iMessage", funding: "Hardware and services", type: "mainstream",
     summary: "Excellent cryptography between Apple devices. Enable Advanced Data Protection so backups are covered too.",
     cells: {
       e2ee: y("Apple to Apple", "Fallback SMS/MMS is not encrypted. See the RCS entry for Android contacts."),
@@ -197,7 +215,7 @@ const APPS = [
     ]
   },
   {
-    id: "rcs", name: "RCS (Google Messages)", owner: "Google; carriers", base: "United States", funding: "Platform services", type: "mainstream",
+    id: "rcs", name: "RCS (Google Messages)", funding: "Platform services", type: "mainstream",
     summary: "Encrypted when both sides support it. iPhone-Android encryption launched in beta in May 2026. Check for the lock icon.",
     cells: {
       e2ee: p("When supported", "Falls back to unencrypted RCS or SMS if either side or the carrier lacks support."),
@@ -213,7 +231,7 @@ const APPS = [
     ]
   },
   {
-    id: "messenger", name: "Facebook Messenger", owner: "Meta", base: "United States", funding: "Ads", type: "mainstream",
+    id: "messenger", name: "Facebook Messenger", funding: "Ads", type: "mainstream",
     summary: "Personal one-to-one chats and calls are encrypted by default. Verify group chats individually.",
     cells: {
       e2ee: y(), groups: u("Check chat", "Sources found were from 2024 and describe group encryption as opt-in at that time."),
@@ -227,7 +245,7 @@ const APPS = [
     ]
   },
   {
-    id: "telegram", name: "Telegram", owner: "Telegram (Pavel Durov)", base: "United Arab Emirates", funding: "Premium and ads", type: "mainstream",
+    id: "telegram", name: "Telegram", funding: "Premium and ads", type: "mainstream",
     summary: "Normal chats, groups and channels are readable by Telegram. Only manually started Secret Chats are end-to-end encrypted.",
     cells: {
       e2ee: p("Secret Chats only"), groups: n(), calls: y(),
@@ -243,7 +261,7 @@ const APPS = [
     ]
   },
   {
-    id: "viber", name: "Viber", owner: "Rakuten", base: "Luxembourg / Japan", funding: "Ads and paid services", type: "mainstream",
+    id: "viber", name: "Viber", funding: "Ads and paid services", type: "mainstream",
     summary: "Private chats and calls are encrypted by default. Closed source and ad-supported.",
     cells: {
       e2ee: y(), groups: y("Private groups", "Public communities are not covered."), calls: y(), fs: u(), pq: n("None announced"),
@@ -253,7 +271,7 @@ const APPS = [
     sources: [["Viber privacy policy, March 2026", "https://www.viber.com/app/uploads/Viber-Privacy-Policy-EN-March-2026.pdf"]]
   },
   {
-    id: "line", name: "LINE", owner: "LY Corporation", base: "Japan", funding: "Ads and services", type: "mainstream",
+    id: "line", name: "LINE", funding: "Ads and services", type: "mainstream",
     summary: "Has default encryption (Letter Sealing), but 2026 research found serious weaknesses in it.",
     cells: {
       e2ee: p("Flawed", "A 2026 academic analysis describes integrity attacks that LINE confirmed as valid."),
@@ -267,7 +285,7 @@ const APPS = [
     ]
   },
   {
-    id: "kakao", name: "KakaoTalk", owner: "Kakao", base: "South Korea", funding: "Ads and services", type: "mainstream",
+    id: "kakao", name: "KakaoTalk", funding: "Ads and services", type: "mainstream",
     summary: "Standard chats are not end-to-end encrypted; you must open a separate Secret Chat.",
     cells: {
       e2ee: p("Secret Chat only"), groups: p("Secret Chat only"), calls: n(), fs: u(), pq: n(), verify: u(),
@@ -276,7 +294,7 @@ const APPS = [
     sources: [["Kakao help: Secret Chat", "https://cs.kakao.com/helps_html/1073183435?locale=en"]]
   },
   {
-    id: "wechat", name: "WeChat", owner: "Tencent", base: "China", funding: "Payments, ads and services", type: "mainstream",
+    id: "wechat", name: "WeChat", funding: "Payments, ads and services", type: "mainstream",
     summary: "No end-to-end encryption. Assume the operator, and authorities, can access content.",
     cells: {
       e2ee: n(), groups: n(), calls: n(), fs: n("No E2EE"), pq: n(), verify: n(), backup: n(),
@@ -285,7 +303,7 @@ const APPS = [
     sources: [["Surfshark: WeChat risks", "https://surfshark.com/blog/is-wechat-safe"]]
   },
   {
-    id: "instagram", name: "Instagram DMs", owner: "Meta", base: "United States", funding: "Ads", type: "social",
+    id: "instagram", name: "Instagram DMs", funding: "Ads", type: "social",
     summary: "Meta removed end-to-end encrypted DMs on May 8, 2026.",
     cells: {
       e2ee: n("Removed", "Opt-in encryption was discontinued on May 8, 2026."), groups: n(), calls: n(), fs: n(), pq: n(),
@@ -298,7 +316,7 @@ const APPS = [
     ]
   },
   {
-    id: "discord", name: "Discord", owner: "Discord", base: "United States", funding: "Subscriptions and ads", type: "social",
+    id: "discord", name: "Discord", funding: "Subscriptions and ads", type: "social",
     summary: "Calls are end-to-end encrypted; text messages are not.",
     cells: {
       e2ee: n(), groups: n(), calls: y("Yes", "DAVE protocol, default since March 2026. Stage channels are excluded."),
@@ -312,7 +330,7 @@ const APPS = [
     ]
   },
   {
-    id: "snapchat", name: "Snapchat", owner: "Snap", base: "United States", funding: "Ads and subscriptions", type: "social",
+    id: "snapchat", name: "Snapchat", funding: "Ads and subscriptions", type: "social",
     summary: "Disappearing by default is not the same as private. Text chats are not described as end-to-end encrypted.",
     cells: {
       e2ee: p("Snaps only?", "Third parties report photo and video Snaps are encrypted; no current official confirmation was found. Text chats are not."),
@@ -325,7 +343,7 @@ const APPS = [
     ]
   },
   {
-    id: "xchat", name: "X Chat", owner: "X", base: "United States", funding: "Ads and subscriptions", type: "social",
+    id: "xchat", name: "X Chat", funding: "Ads and subscriptions", type: "social",
     summary: "Advertised as encrypted, but researchers criticise how keys are stored and the lack of forward secrecy.",
     cells: {
       e2ee: p("Disputed", "Private keys are stored on X's servers behind a short PIN."),
@@ -340,7 +358,7 @@ const APPS = [
     ]
   },
   {
-    id: "tiktok", name: "TikTok DMs", owner: "TikTok / ByteDance (separate US entity)", base: "Varies by region", funding: "Ads", type: "social",
+    id: "tiktok", name: "TikTok DMs", funding: "Ads", type: "social",
     summary: "TikTok said in March 2026 that it will not add end-to-end encryption.",
     cells: {
       e2ee: n(), groups: n(), calls: x(), fs: n(), pq: n(), verify: n(), backup: n("Server readable"),
@@ -349,7 +367,7 @@ const APPS = [
     sources: [["TechCrunch: no E2EE for TikTok DMs", "https://techcrunch.com/2026/03/04/tiktok-wont-add-end-to-end-encryption-to-direct-messages-report-says/"]]
   },
   {
-    id: "teams", name: "Microsoft Teams", owner: "Microsoft", base: "United States", funding: "Subscriptions", type: "work",
+    id: "teams", name: "Microsoft Teams", funding: "Subscriptions", type: "work",
     summary: "Chat is encrypted in transit and at rest, not end to end. Your organisation can access it.",
     cells: {
       e2ee: n(), groups: n(), calls: p("Opt-in", "Available for one-to-one calls and specially configured meetings."),
@@ -359,7 +377,7 @@ const APPS = [
     sources: [["Microsoft Learn: Teams encryption", "https://learn.microsoft.com/en-us/microsoftteams/teams-encryption"]]
   },
   {
-    id: "slack", name: "Slack", owner: "Salesforce", base: "United States", funding: "Subscriptions", type: "work",
+    id: "slack", name: "Slack", funding: "Subscriptions", type: "work",
     summary: "No end-to-end encryption. Customer-managed keys give the organisation control, not individual users.",
     cells: {
       e2ee: n(), groups: n(), calls: n(), fs: n("No E2EE"), pq: u(), verify: n(), backup: n("Admin readable"),
@@ -368,7 +386,7 @@ const APPS = [
     sources: [["Slack: Enterprise Key Management", "https://slack.com/blog/transformation/introduction-enterprise-key-management-for-security"]]
   },
   {
-    id: "sms", name: "SMS / MMS", owner: "Mobile carriers", base: "Your carrier's country", funding: "Phone plans", type: "mainstream",
+    id: "sms", name: "SMS / MMS", funding: "Phone plans", type: "mainstream",
     summary: "The unencrypted baseline. Avoid it for anything sensitive.",
     cells: {
       e2ee: n(), groups: n(), calls: x(), fs: n(), pq: n(), verify: n(), backup: u("Depends on phone"),

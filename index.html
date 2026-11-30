@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Messaging apps ranked by security features, with server jurisdiction and location-timing resistance.">
+  <meta name="description" content="Messaging apps ranked by security features, with profiles covering jurisdiction, ownership and track record.">
   <title>Messenger Security Ranking</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
@@ -13,7 +13,7 @@
 <body>
   <header class="top">
     <div class="brand">
-      <h1>Messengers<span>.security</span></h1>
+      <h1><a href="#/">Messengers<span>.security</span></a></h1>
       <p><span aria-hidden="true">/</span> An open ranking of messaging apps</p>
     </div>
     <div class="actions">
@@ -29,28 +29,45 @@
     </div>
   </header>
 
-  <nav class="toolbar" aria-label="Filters">
+  <nav class="toolbar list-only" aria-label="Filters">
     <div id="types" class="segmented" role="group" aria-label="Category"></div>
-    <label><span class="sr">Server jurisdiction</span>
-      <select id="zone"><option value="">Any server jurisdiction</option></select>
+    <label><span class="sr">Headquarters alliance</span>
+      <select id="tier">
+        <option value="">Headquarters: any</option>
+        <option value="five">HQ in 5 Eyes</option>
+        <option value="nine">HQ in 9 Eyes</option>
+        <option value="fourteen">HQ in 14 Eyes</option>
+        <option value="beyond">HQ outside the Eyes</option>
+      </select>
     </label>
-    <div class="musts">
+    <label><span class="sr">Server jurisdiction</span>
+      <select id="zone"><option value="">Servers: any</option></select>
+    </label>
+    <div class="group">
+      <span class="muted">Runs on</span>
+      <div id="platforms" class="toggles" role="group" aria-label="Platforms the app must support"></div>
+    </div>
+    <div class="group">
       <span class="muted">Require</span>
-      <div id="musts" role="group" aria-label="Require a full yes for"></div>
+      <div id="musts" class="toggles" role="group" aria-label="Require a full yes for"></div>
     </div>
     <div class="end">
+      <span class="muted">Columns</span>
+      <div id="views" class="segmented" role="group" aria-label="Feature columns"></div>
       <span id="count" role="status"></span>
       <button type="button" id="reset">Reset</button>
     </div>
   </nav>
 
-  <main class="table-wrap" tabindex="0" aria-label="Security ranking table">
+  <main class="table-wrap list-only" tabindex="0" aria-label="Security ranking table">
     <table id="table">
       <thead></thead>
       <tbody></tbody>
     </table>
     <noscript><p class="noscript">This page needs JavaScript to draw the ranking. It makes no external requests.</p></noscript>
   </main>
+
+  <main id="profile" class="profile" hidden></main>
 
   <footer>
     <ul class="legend" aria-label="Legend">
@@ -75,6 +92,9 @@
   </dialog>
 
   <script src="data.js"></script>
+  <script src="jurisdiction.js"></script>
+  <script src="research.js"></script>
+  <script src="profile.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
