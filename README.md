@@ -18,6 +18,7 @@ Each feature has a weight. The score is the share of applicable weight an app ea
 |---|---|
 | `data.js` | Apps, core feature cells, weights, radar axes, location timing, servers |
 | `research.js` | Headquarters, owner, platforms, track record and the extra metrics |
+| `crypto.js` | Encryption protocol and algorithms per app, with confidence level (not scored) |
 | `jurisdiction.js` | Five, Nine and Fourteen Eyes membership and notable laws |
 | `app.js` | Scoring, table, filters, side panel, routing |
 | `profile.js` | Profile page and radar graph |

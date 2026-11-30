@@ -45,6 +45,7 @@ FEATURES.splice(tailStart, 0, ...extras);
 
 for (const app of APPS) {
   app.facts = FACTS[app.id] || UNKNOWN_FACTS;
+  app.crypto = CRYPTO[app.id];
   app.tier = tierOf(app.facts.hq.iso2);
   for (const metric of extras) {
     const value = (EXTRA.values[app.id] || {})[metric.id];
@@ -102,6 +103,7 @@ const LEADING = [
   { id: "rank", name: "#", sort: (a, b) => a.rank - b.rank },
   { id: "name", name: "App", sort: (a, b) => a.name.localeCompare(b.name) },
   { id: "score", name: "Score", sort: (a, b) => b.score - a.score },
+  { id: "crypto", name: "Encryption algorithm", help: "Protocol and main algorithms. Not scored.", sort: (a, b) => a.crypto.protocol.localeCompare(b.crypto.protocol) },
   { id: "record", name: "Track record", help: "Law-enforcement cooperation, transparency, data handovers and incidents. Not scored.", sort: (a, b) => RATINGS[b.facts.track_record.rating][1] - RATINGS[a.facts.track_record.rating][1] },
   { id: "hq", name: "Headquarters", help: "Where the controlling organisation is based, and intelligence alliance membership. Not scored.", sort: (a, b) => TIERS[b.tier].rank - TIERS[a.tier].rank || placeOf(a.facts.hq).localeCompare(placeOf(b.facts.hq)) },
   { id: "owner", name: "Owner", sort: (a, b) => a.facts.owner.owner_type.localeCompare(b.facts.owner.owner_type) || a.facts.owner.name.localeCompare(b.facts.owner.name) },
@@ -138,7 +140,7 @@ function visibleApps() {
       (!state.type || app.type === state.type) &&
       (!state.zone || app.server.zones.includes(state.zone)) &&
       (!state.tier || inTier(app, state.tier)) &&
-      (!query || `${app.name} ${app.facts.owner.name} ${placeOf(app.facts.hq)} ${app.server.label}`.toLowerCase().includes(query)) &&
+      (!query || `${app.name} ${app.facts.owner.name} ${placeOf(app.facts.hq)} ${app.server.label} ${app.crypto.protocol} ${app.crypto.short}`.toLowerCase().includes(query)) &&
       [...state.platforms].every((id) => app.facts.platforms.includes(id)) &&
       [...state.musts].every((id) => app.cells[id][0] === "y"))
     .sort((a, b) => direction * column.sort(a, b) || a.rank - b.rank);
@@ -169,6 +171,24 @@ function showServer(app) {
       ? "Backed by the source below."
       : "Not confirmed by a source in this comparison. Treat it as an assumption."),
     ...(app.server.source ? [links([app.server.source])] : []),
+    profileLink(app));
+}
+
+/* Used by both the side panel and the profile page. */
+function algorithmDetails(app) {
+  const { rows, basis, sources } = app.crypto;
+  return [
+    el("dl", { className: "algorithms" }, ...Object.entries(rows).flatMap(([term, text]) =>
+      [el("dt", {}, term), el("dd", {}, text)])),
+    el("p", { className: "muted" }, `Confidence: ${BASIS[basis]}. Not part of the score.`),
+    ...(sources.length ? [links(sources)] : [])
+  ];
+}
+
+function showAlgorithms(app) {
+  openPanel(app.name, "Encryption algorithm",
+    el("p", { className: "big" }, app.crypto.protocol),
+    ...algorithmDetails(app),
     profileLink(app));
 }
 
@@ -255,7 +275,8 @@ function row(app) {
   const content = {
     name: () => el("a", { href: `#/app/${app.id}` }, el("span", { className: "name" }, app.name), el("span", { className: "sub" }, "View profile →")),
     score: () => total,
-    record: () => action(() => { location.hash = `#/app/${app.id}/record`; }, rating(record.rating),
+    crypto: () => action(() => showAlgorithms(app), ...stack(app.crypto.protocol, app.crypto.short)),
+    record:() => action(() => { location.hash = `#/app/${app.id}/record`; }, rating(record.rating),
       el("span", { className: "sub" }, record.events.length ? `${record.events.length} events · latest ${latest}` : "No events")),
     hq: () => action(() => showHeadquarters(app), el("span", { className: "main" }, placeOf(app.facts.hq)), badge(app.tier)),
     owner: () => action(open, ...stack(OWNER_TYPES[app.facts.owner.owner_type] || "Unknown", app.facts.owner.name)),

@@ -116,6 +116,8 @@ select, #reset { padding: 0 8px; background: var(--bg); color: var(--text-2); }
 #table .col-rank { width: 56px; min-width: 56px; }
 #table .col-name { width: 200px; min-width: 200px; }
 #table .col-score { min-width: 130px; }
+#table .col-crypto { min-width: 230px; }
+#table .col-crypto .main, #table .col-crypto .sub { max-width: 210px; }
 #table .col-record { min-width: 180px; }
 #table .col-hq { min-width: 220px; }
 #table .col-owner { min-width: 220px; }
@@ -220,6 +222,10 @@ footer {
 .profile section { margin-top: 40px; }
 .profile section > h3 { padding-bottom: 8px; border-bottom: 1px solid var(--border); color: var(--text-2); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
 .profile section > p, .profile section > ul { margin-top: 12px; max-width: 80ch; }
+.algorithms { display: grid; grid-template-columns: 150px minmax(0, 1fr); margin: 12px 0 0; font-size: 13px; }
+.algorithms dt, .algorithms dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.algorithms dt { padding-right: 12px; color: var(--text-3); }
+#panel-body .algorithms { grid-template-columns: 110px minmax(0, 1fr); }
 .scroll { overflow-x: auto; }
 .features { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 13px; }
 .features th, .features td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
