@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Side-by-side comparison of the privacy features of popular messaging apps.">
+  <title>Messenger Privacy Compared</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Messenger Privacy Compared</h1>
+    <p>What popular messaging apps actually protect, side by side. Last updated <time id="updated"></time>.</p>
+  </header>
+
+  <main>
+    <section class="controls" aria-label="Filters">
+      <div class="row">
+        <label class="search">Search
+          <input type="search" id="search" placeholder="App or owner" autocomplete="off">
+        </label>
+        <label>Category
+          <select id="type">
+            <option value="">All apps</option>
+            <option value="private">Privacy-focused</option>
+            <option value="mainstream">Mainstream and default</option>
+            <option value="social">Social media DMs</option>
+            <option value="work">Workplace</option>
+          </select>
+        </label>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <fieldset>
+        <legend>Show only apps with a full "yes" for</legend>
+        <div id="musts" class="chips"></div>
+      </fieldset>
+    </section>
+
+    <ul class="legend" aria-label="Legend">
+      <li><span class="mark y" aria-hidden="true">✓</span> Yes</li>
+      <li><span class="mark p" aria-hidden="true">◐</span> Partial, opt-in or caveat</li>
+      <li><span class="mark n" aria-hidden="true">✕</span> No</li>
+      <li><span class="mark u" aria-hidden="true">?</span> Unclear</li>
+      <li><span class="mark x" aria-hidden="true">–</span> Not applicable</li>
+    </ul>
+    <p class="hint">Select any cell for details, or an app name for its summary and sources.</p>
+    <p id="count" role="status"></p>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Comparison table">
+      <table id="table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <section>
+      <h2>What each column means</h2>
+      <dl id="glossary"></dl>
+    </section>
+
+    <section class="about">
+      <h2>Read this before relying on it</h2>
+      <ul>
+        <li>Recent changes were checked against the linked sources on the date above. Many are press or secondary reports. Some long-standing attributes come from general knowledge and were not re-verified. Open an app's sources before making a high-stakes decision.</li>
+        <li>"Low metadata" and the one-line summaries are editorial judgements.</li>
+        <li>Encryption cannot protect a compromised phone, a screenshot, or a contact who forwards your message.</li>
+        <li>The list is not exhaustive, and features differ by country, platform and app version.</li>
+      </ul>
+    </section>
+  </main>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <h2 id="detail-title"></h2>
+    <div id="detail-body"></div>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <noscript><p class="noscript">This page needs JavaScript to draw the comparison table. It makes no external requests.</p></noscript>
+  <footer>No cookies, trackers, analytics or third-party requests. Not affiliated with any app listed.</footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
