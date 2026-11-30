@@ -1,22 +1,26 @@
-# Messenger Privacy Compared
+# Messenger Security Ranking
 
-A static web page comparing the privacy features of popular messaging apps. No build step, no dependencies, no trackers, no third-party requests.
+A static page that ranks popular messaging apps by security features and shows where their servers are and how exposed they are to location inference through delivery-receipt timing. No build step, no dependencies, no trackers, no third-party requests.
+
+Live: https://0xhmza.github.io/messaging-privacy-compare/
 
 ## Run it
 
-Open `index.html` in a browser, or serve the folder:
+Open `index.html` in a browser, or serve the folder with any static file server.
 
-```sh
-python -m http.server 8000
-```
+## Scoring
+
+Each security feature has a weight (they add up to 100). Yes earns the full weight, partial earns half, unclear and no earn nothing. Features that do not apply are removed from that app's total. Phone number requirement, metadata and server jurisdiction are shown but not scored.
 
 ## Update the data
 
 Everything is in `data.js`:
 
 - `UPDATED`: date shown on the page.
-- `FEATURES`: the columns.
-- `APPS`: one entry per app, with a cell for every feature and a list of sources.
+- `FEATURES`: the columns and their weights.
+- `APPS`: one entry per app, with its feature cells and sources.
+- `LOCATION`: delivery-receipt timing rating per app.
+- `SERVERS`: server jurisdiction per app. An entry without a source is shown as unconfirmed.
 
 Cell statuses: `y` yes, `p` partial or opt-in, `n` no, `u` unclear, `x` not applicable.
 
@@ -24,8 +28,8 @@ When you change a cell, add or update the source that supports it.
 
 ## Accuracy
 
-Data was compiled on 2026-11-30. Recent changes were checked against the linked sources, many of which are press or secondary reports. Some long-standing attributes come from general knowledge and were not re-verified. Corrections are welcome.
+Data was compiled on 2026-11-30. Many sources are press or secondary reports. Some long-standing attributes come from general knowledge and were not re-verified. Location ratings marked "Inferred" are judgements from each app's design, not measurements. Corrections are welcome.
 
-## Publish with GitHub Pages
+## Design credit
 
-In the repository, go to **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. On a free GitHub plan the repository must be public.
+The layout is inspired by [models.dev](https://models.dev). No code or assets were copied.

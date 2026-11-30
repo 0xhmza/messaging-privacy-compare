@@ -7,19 +7,25 @@
  */
 const UPDATED = "2026-11-30";
 
+/*
+ * weight: share of the security score. Weights add up to 100.
+ * Features without a weight are privacy information and are not scored.
+ * Column order on the page follows this list.
+ */
 const FEATURES = [
-  { id: "e2ee",   name: "E2EE 1:1 by default",   help: "One-to-one messages are end-to-end encrypted without changing any setting." },
-  { id: "groups", name: "E2EE group chats",      help: "Private group messages are end-to-end encrypted." },
-  { id: "calls",  name: "E2EE calls",            help: "Voice and video calls are end-to-end encrypted." },
-  { id: "fs",     name: "Forward secrecy",       help: "A key stolen today cannot decrypt messages captured earlier." },
-  { id: "pq",     name: "Post-quantum",          help: "Message key exchange is protected against future quantum computers." },
-  { id: "verify", name: "Contact verification",  help: "You can check that nobody has swapped your contact's encryption key." },
-  { id: "backup", name: "Private backups",       help: "Cloud or server copies of your history cannot be read by the provider." },
-  { id: "phone",  name: "No phone number needed", help: "You can sign up without giving a phone number." },
-  { id: "meta",   name: "Low metadata",          help: "The service is designed to learn little about who talks to whom. This is an editorial judgement." },
-  { id: "vanish", name: "Disappearing messages", help: "Messages can be set to delete themselves for everyone in the chat." },
-  { id: "open",   name: "Open source",           help: "Source code is public. 'Partial' usually means the apps are open but the server is not." },
-  { id: "audit",  name: "Independent review",    help: "Published third-party audits or academic analysis of the current design." }
+  { id: "location", weight: 6,  name: "Location timing",  help: "Resistance to estimating where you are by timing delivery receipts from senders in different places. Yes: published research lists no delivery receipt to time. Partial: limited to contacts, or protection inferred from the design and untested. Unclear: untested. No: the attack has been demonstrated." },
+  { id: "e2ee",     weight: 22, name: "E2EE 1:1",         help: "One-to-one messages are end-to-end encrypted without changing any setting." },
+  { id: "groups",   weight: 12, name: "E2EE groups",      help: "Private group messages are end-to-end encrypted." },
+  { id: "calls",    weight: 10, name: "E2EE calls",       help: "Voice and video calls are end-to-end encrypted." },
+  { id: "fs",       weight: 12, name: "Forward secrecy",  help: "A key stolen today cannot decrypt messages captured earlier." },
+  { id: "pq",       weight: 8,  name: "Post-quantum",     help: "Message key exchange is protected against future quantum computers." },
+  { id: "verify",   weight: 8,  name: "Verification",     help: "You can check that nobody has swapped your contact's encryption key." },
+  { id: "backup",   weight: 8,  name: "Private backups",  help: "Cloud or server copies of your history cannot be read by the provider." },
+  { id: "audit",    weight: 7,  name: "Audited",          help: "Published third-party audits or academic analysis of the current design." },
+  { id: "open",     weight: 5,  name: "Open source",      help: "Source code is public. 'Partial' usually means the apps are open but the server is not." },
+  { id: "vanish",   weight: 2,  name: "Disappearing",     help: "Messages can be set to delete themselves for everyone in the chat." },
+  { id: "phone",    name: "No phone number",              help: "You can sign up without giving a phone number. Not scored." },
+  { id: "meta",     name: "Low metadata",                 help: "The service is designed to learn little about who talks to whom. Editorial judgement, not scored." }
 ];
 
 const y = (label, note) => ["y", label || "Yes", note];
@@ -284,7 +290,7 @@ const APPS = [
     cells: {
       e2ee: n("Removed", "Opt-in encryption was discontinued on May 8, 2026."), groups: n(), calls: n(), fs: n(), pq: n(),
       verify: n(), backup: n(), phone: y("Email works"), meta: n("Extensive"), vanish: p("Vanish options"),
-      open: n(), audit: x()
+      open: n(), audit: n()
     },
     sources: [
       ["MacRumors: encryption ends", "https://macrumors.com/2026/05/08/instagram-end-to-end-encryption/"],
@@ -338,7 +344,7 @@ const APPS = [
     summary: "TikTok said in March 2026 that it will not add end-to-end encryption.",
     cells: {
       e2ee: n(), groups: n(), calls: x(), fs: n(), pq: n(), verify: n(), backup: n("Server readable"),
-      phone: y("Email works"), meta: n("Extensive"), vanish: u(), open: n(), audit: x()
+      phone: y("Email works"), meta: n("Extensive"), vanish: u(), open: n(), audit: n()
     },
     sources: [["TechCrunch: no E2EE for TikTok DMs", "https://techcrunch.com/2026/03/04/tiktok-wont-add-end-to-end-encryption-to-direct-messages-report-says/"]]
   },
@@ -366,8 +372,85 @@ const APPS = [
     summary: "The unencrypted baseline. Avoid it for anything sensitive.",
     cells: {
       e2ee: n(), groups: n(), calls: x(), fs: n(), pq: n(), verify: n(), backup: u("Depends on phone"),
-      phone: n("Required"), meta: n("Carrier sees all"), vanish: n(), open: x(), audit: x()
+      phone: n("Required"), meta: n("Carrier sees all"), vanish: n(), open: n(), audit: n()
     },
     sources: [["Apple: encrypted RCS in beta (context)", "https://www.apple.com/newsroom/2026/05/end-to-end-encrypted-rcs-messaging-begins-rolling-out-today-in-beta/"]]
   }
 ];
+
+/* ---- Location exposure through delivery-receipt timing ---------------- */
+const HOPE = ["Hope of Delivery: location from receipt timing", "https://arxiv.org/abs/2210.10523"];
+const WHISPER = ["Careless Whisper: silent delivery receipts", "https://arxiv.org/abs/2411.11194"];
+
+/* First item is the cell; any further items are the research behind it. */
+const DEMONSTRATED = "A 2022 study told receiver locations apart by delivery timing between contacts. Later work probed users knowing only their phone number. Delivery receipts cannot be turned off, and no confirmed fix was found.";
+
+const LOCATION = {
+  signal:    [n("Demonstrated", DEMONSTRATED), HOPE, WHISPER],
+  whatsapp:  [n("Demonstrated", `${DEMONSTRATED} Against strangers, turn on Privacy > Advanced > Block unknown account messages.`), HOPE, WHISPER],
+  threema:   [p("Contacts only", "Location inference was demonstrated between contacts in 2022. Later work found that Threema restricts receipts, which hinders probing by strangers."), HOPE, WHISPER],
+  telegram:  [y("No receipt", "A published survey lists no delivery receipts. Read status still shows when a chat is opened, and peer-to-peer calls can expose your IP address unless restricted."), WHISPER],
+  line:      [y("No receipt", "A published survey lists no delivery receipts."), WHISPER],
+  instagram: [y("No receipt", "A published survey lists no delivery receipts."), WHISPER],
+  tiktok:    [y("No receipt", "A published survey lists no delivery receipts."), WHISPER],
+  messenger: [u("Untested", "Sends delivery receipts according to a published survey. Location inference was not tested."), WHISPER],
+  viber:     [u("Untested", "Sends delivery receipts according to a published survey. Location inference was not tested."), WHISPER],
+  snapchat:  [u("Untested", "Sends delivery receipts according to a published survey. Location inference was not tested."), WHISPER],
+  imessage:  [u("Untested", "Shows a Delivered status that could be timed in principle. No study of location inference was found.")],
+  rcs:       [u("Untested", "No study of location inference was found.")],
+  wire:      [u("Untested", "No study of location inference was found.")],
+  kakao:     [u("Untested", "No study of location inference was found.")],
+  xchat:     [u("Untested", "No study of location inference was found.")],
+  simplex:   [p("Inferred", "Delivery receipts can be switched off and messages can pass through two relays. Not tested. Switch receipts off for sensitive contacts.")],
+  session:   [p("Inferred", "Onion routing adds variable delay that should blur location. Not tested.")],
+  briar:     [p("Inferred", "Tor adds variable delay. Delivery over Bluetooth or local Wi-Fi itself implies proximity. Not tested.")],
+  element:   [p("Inferred", "No delivery receipt from the recipient's device as far as known. Not tested.")],
+  deltachat: [p("Inferred", "Relies on read receipts, which can be switched off. Not tested.")],
+  discord:   [p("Inferred", "No delivery receipt as far as known. Not tested.")],
+  teams:     [p("Inferred", "Read status only as far as known, subject to organisation settings. Not tested.")],
+  slack:     [p("Inferred", "No delivery receipt as far as known. Not tested.")],
+  wechat:    [p("Inferred", "No delivery receipt as far as known. Not tested. The operator can still see your network address.")],
+  sms:       [n("Demonstrated", "Research on SMS delivery reports showed that a recipient's location can be inferred from timing."),
+    ["BleepingComputer: SMS delivery report study", "https://www.bleepingcomputer.com/news/security/sms-delivery-reports-can-be-used-to-infer-recipients-location/"]]
+};
+
+/* ---- Where the servers are -------------------------------------------- */
+const ZONES = { us: "United States", eu: "Europe incl. Switzerland", asia: "Asia", self: "Self-chosen or decentralised", other: "Global, carrier or unconfirmed" };
+
+/* An entry with a source is shown as "sourced", otherwise "unconfirmed". */
+const server = (label, zones, detail, source) => ({ label, zones, detail, source });
+
+const SERVERS = {
+  signal:    server("US", ["us"], "Cloud hosting including Amazon Web Services, under US law.", ["Proton: WhatsApp alternatives (German)", "https://proton.me/blog/de/whatsapp-alternatives"]),
+  threema:   server("Switzerland", ["eu"], "Company-run servers at two sites in Switzerland (vendor statement).", ["Threema: server location", "https://threema.com/en/faq/server_location"]),
+  simplex:   server("Self-chosen", ["self"], "Preset relays run by SimpleX Chat and Flux, or your own. Relay countries were not confirmed."),
+  session:   server("Decentralised", ["self"], "Community-run nodes."),
+  element:   server("Self-chosen", ["self"], "Whichever homeservers you and your contacts use. The location of matrix.org was not confirmed."),
+  wire:      server("EU", ["eu"], "Understood to be hosted in the EU (Germany and Ireland). Organisations can self-host."),
+  briar:     server("No servers", ["self"], "Devices connect directly or through the Tor network."),
+  deltachat: server("Self-chosen", ["self"], "Whichever relays you and your contacts use."),
+  whatsapp:  server("US + global", ["us", "other"], "Meta's global infrastructure, including US data centres.", ["WhatsApp privacy policy", "https://www.whatsapp.com/legal/privacy-policy"]),
+  imessage:  server("US + global, China", ["us", "asia", "other"], "Accounts set to mainland China have iCloud data, including backups, operated by GCBD in China. Other accounts use Apple's global infrastructure.", ["Apple: iCloud in China mainland", "https://support.apple.com/HT208352"]),
+  rcs:       server("Carrier + Google", ["other"], "Your carrier's infrastructure and Google's global network."),
+  messenger: server("US + global", ["us", "other"], "Meta's global infrastructure."),
+  telegram:  server("NL for EEA/UK", ["eu", "other"], "Data of EEA and UK sign-ups is stored in the Netherlands. The policy says keys are split across several jurisdictions.", ["Telegram privacy policy", "https://telegram.org/privacy"]),
+  viber:     server("Unconfirmed", ["other"], "The EU data controller is in Luxembourg. Server locations were not confirmed."),
+  line:      server("Japan", ["asia"], "A 2021 report said some data had been processed in China and stored in South Korea. Current locations were not confirmed.", ["The Register: LINE data governance", "https://www.theregister.com/2021/10/19/line_data_governance_report/"]),
+  kakao:     server("South Korea", ["asia"], "Assumed from the operator's home market."),
+  wechat:    server("Singapore, HK, China", ["asia"], "International users: Singapore and Hong Kong. Mainland China accounts are served from China.", ["WeChat privacy policy", "https://www.wechat.com/en/privacy_policy"]),
+  instagram: server("US + global", ["us", "other"], "Meta's global infrastructure."),
+  discord:   server("US + others", ["us", "other"], "Processed and stored in the United States, and possibly elsewhere.", ["Discord privacy policy", "https://discord.com/privacy"]),
+  snapchat:  server("US", ["us"], "Assumed from the operator's base."),
+  xchat:     server("US", ["us"], "Assumed from the operator's base."),
+  tiktok:    server("US, EU, other", ["us", "eu", "other"], "US user data is held in Oracle's US cloud. A European data enclave has been reported. Other regions vary.", ["Hypebeast: TikTok US joint venture", "https://hypebeast.com/2026/1/tiktok-usds-joint-venture-puts-u-s-user-data-in-oracle-cloud"]),
+  teams:     server("Tenant region", ["us", "eu", "other"], "Depends on the organisation's data residency. An EU boundary exists for EU customers.", ["InfoQ: Microsoft data residency", "https://www.infoq.com/news/2025/11/data-residency-azure-local"]),
+  slack:     server("US by default", ["us", "other"], "United States unless a paid plan selects another region. Some data may stay outside that region.", ["Slack: data residency", "https://slack.com/blog/news/introducing-data-residency-for-slack"]),
+  sms:       server("Carrier's country", ["other"], "Handled by the sending and receiving carriers.")
+};
+
+for (const app of APPS) {
+  const [cell, ...research] = LOCATION[app.id];
+  app.cells.location = cell;
+  app.locationSources = research;
+  app.server = SERVERS[app.id];
+}
