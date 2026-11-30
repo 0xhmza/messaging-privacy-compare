@@ -30,7 +30,7 @@ const CRYPTO = {
     ["Signal: PQXDH specification", "https://signal.org/docs/specifications/pqxdh/"],
     ["Signal: post-quantum ratchet", "https://signal.org/blog/spqr/"]
   ]),
-  threema: algo("NaCl box + Ibex", "XSalsa20-Poly1305 · X25519", "primary", {
+  threema: algo("NaCl box + Ibex", "XSalsa20-Poly1305 · X25519", "secondary", {
     "Protocol": "NaCl box model, with the Ibex protocol for forward secrecy.",
     "Key agreement": "ECDH on Curve25519.",
     "Message cipher": "XSalsa20.",
@@ -45,7 +45,7 @@ const CRYPTO = {
     "Post-quantum": "sntrup761.",
     "Not checked": "Call primitives."
   }, [["SimpleX: post-quantum double ratchet specification", "https://github.com/simplex-chat/simplexmq/blob/stable/protocol/pqdr.md"]]),
-  session: algo("Session Protocol", "XSalsa20-Poly1305 · X25519", "primary", {
+  session: algo("Session Protocol", "XSalsa20-Poly1305 · X25519", "secondary", {
     "Protocol": "Signed payload wrapped in a libsodium sealed box.",
     "Key agreement": "X25519.",
     "Message cipher": "XSalsa20 (libsodium box construction).",
@@ -94,7 +94,7 @@ const CRYPTO = {
     ["Delta Chat: help", "https://delta.chat/en/help"],
     ["Delta Chat blog, November 2026", "https://delta.chat/en/2026-11-07-pin-messages-and-multi-relay-onboarding"]
   ]),
-  whatsapp: algo("Signal Protocol", "AES-256-CBC · Curve25519", "primary", {
+  whatsapp: algo("Signal Protocol", "AES-256-CBC · Curve25519", "secondary", {
     "Protocol": "Signal Protocol, including for calls.",
     "Key agreement": "Curve25519.",
     "Message cipher": "AES-256 in CBC mode with a per-message key.",
@@ -121,7 +121,7 @@ const CRYPTO = {
     ["Meta Engineering: end-to-end security for Messenger", "https://engineering.fb.com/2023/12/06/security/building-end-to-end-security-for-messenger/"],
     ["Meta Engineering: Labyrinth 1.1", "https://engineering.fb.com/2026/05/11/security/labyrinth-1-1/"]
   ]),
-  telegram: algo("MTProto 2.0", "AES-256-IGE · DH 2048", "primary", {
+  telegram: algo("MTProto 2.0", "AES-256-IGE · DH 2048", "secondary", {
     "Protocol": "MTProto 2.0. End-to-end only in Secret Chats; other chats are encrypted to Telegram's servers.",
     "Key agreement": "Diffie-Hellman with a 2048-bit key.",
     "Message cipher": "AES-256 in IGE mode.",
@@ -191,7 +191,7 @@ const CRYPTO = {
     "Calls": "SRTP by default.",
     "End-to-end calls": "Optional, with DTLS key setup and GCM_AES_256 media encryption."
   }, [["Microsoft Learn: Teams encryption", "https://learn.microsoft.com/en-us/microsoftteams/teams-encryption"]]),
-  slack: algo("TLS (no E2EE)", "TLS 1.2+ · AES-256", "primary", {
+  slack: algo("TLS (no E2EE)", "TLS 1.2+ · AES-256", "secondary", {
     "In transit": "TLS 1.2 or higher, AES-256 and SHA-2 signatures.",
     "At rest": "FIPS 140-2 compliant encryption.",
     "End-to-end": "None."
